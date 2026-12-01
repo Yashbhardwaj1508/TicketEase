@@ -1,88 +1,84 @@
-# Devtiro Event Ticket App
+# TicketEase — Event Ticket Booking Platform
 
-This is the backend and frontend source code for the Devtiro event ticket app build published June
-2025.
+TicketEase is an event ticket booking platform built using Java, Spring Boot and React. It allows organizers to manage events and ticket types while attendees can purchase and access their tickets.
 
-The Event Ticket Platform is a Spring Boot application that lets organizers create events and sell
-tickets, event goers buy those tickets, and staff scan ticket QR codes at the event. Authentication
-is handled by Keycloak. The frontend is a React application built with Vite.
+## Tech Stack
 
-You can check out the build video [here](https://youtu.be/vK-KQZ8cpbU).
+- **Backend:** Java 21, Spring Boot 3.4.4
+- **Frontend:** React, TypeScript, Vite
+- **Database:** PostgreSQL
+- **Authentication:** Keycloak
+- **ORM:** Spring Data JPA, Hibernate
+- **QR Code:** QR-based ticket validation
+- **Build Tool:** Maven
 
-## The Build Guide
+## Features
 
-The full step-by-step write-up of the build lives in
-[docs/event-ticket-app-combined.md](docs/event-ticket-app-combined.md). It covers the project brief,
-the user stories and UI designs, the domain and architecture design, and then builds the backend up
-endpoint by endpoint.
+- Event creation and management
+- Ticket type management
+- Event publishing
+- Ticket booking and management
+- QR code ticket validation
+- Authentication and authorization with Keycloak
+- Organizer and attendee workflows
 
-## What's In This Repo
+## Project Structure
 
-| Directory   | Contents                                                          |
-| ----------- | ----------------------------------------------------------------- |
-| `docs/`     | The build guide, with its UI designs and diagrams                 |
-| `backend/`  | The Spring Boot backend, as built in the video                    |
-| `frontend/` | The React frontend, provided for you to interact with the backend |
+| Directory | Description |
+|---|---|
+| `backend/` | Spring Boot application |
+| `frontend/` | React frontend application |
 
-## Running It
+## Local Setup
 
-You'll need JDK 21, Node 20 or later, and Docker.
+### Prerequisites
+
+- Java 21
+- Node.js
+- Docker
+- Git
+
+### 1. Clone the repository
 
 ```bash
-# Start PostgreSQL, Adminer and Keycloak, then run the backend
-cd backend
-docker compose up -d
-./mvnw spring-boot:run
-
-# Run the frontend, in a second terminal
-cd frontend
-npm install
-npm run dev
+git clone https://github.com/YashBhardwaj1508/TicketEase.git
+cd TicketEase
 ```
 
-The frontend runs on http://localhost:5173 and proxies API calls through to the backend on port 8080.
-The supporting services come up on these ports:
+### 2. Start backend services
 
-| Service    | URL                   |
-| ---------- | --------------------- |
-| Keycloak   | http://localhost:9090 |
-| Adminer    | http://localhost:8888 |
-| PostgreSQL | localhost:5432        |
+```bash
+cd backend
+docker compose up -d
+```
 
-Keycloak needs an `event-ticket-platform` realm containing an `event-ticket-platform-app` client, to
-match the issuer URI configured in the backend and the OIDC config in `frontend/src/main.tsx`. The
-guide walks through setting this up.
+### 3. Run the backend
 
-> [!WARNING]
-> This project is pinned to **Java 21** and **Spring Boot 3.4.4**. It was built and tested against
-> those versions only. Newer versions of Spring Boot and Java may require changes to the code and
-> configuration in this repo, and the guide's instructions may no longer match what you see.
+$env:JAVA_TOOL_OPTIONS="-Duser.timezone=Asia/Kolkata"
+.\mvnw.cmd spring-boot:run
 
-> [!CAUTION]
-> **This is intended for your local development environment only.** It is not production-ready. The
-> Keycloak admin credentials in `docker-compose.yml` are the default `admin`/`admin`, and the
-> database password is committed in plain text.
+```powershell
+.\mvnw.cmd spring-boot:run
+```
 
-> [!IMPORTANT]
-> This is a teaching project. It's written to demonstrate how a Spring Boot application is designed
-> and built, following the same practices I'd use on real work — a layered architecture, DTOs and
-> mappers at the API boundary, constructor injection, and centralised error handling.
->
-> That said, it was built live, and its scope is deliberately limited to what the build covers. It
-> may contain bugs, and some things a production system would need — comprehensive input validation,
-> a full test suite, hardened infrastructure config — are out of scope by design rather than by
-> oversight.
+### 4. Run the frontend
 
-## Licence
+Open another terminal:
 
-This repo is licensed in two parts.
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+npm install
+npm run dev
 
-**The code** — `backend/` and `frontend/` — is [MIT licensed](LICENSE). Use it, change it, build on
-it, no strings attached.
+Frontend: http://localhost:5173
 
-**The build guide** — everything in [`docs/`](docs/LICENSE) — is licensed under
-[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). You're welcome to share it,
-translate it, and build on it, but please credit Devtiro, don't sell it or put it behind a paywall,
-and keep any adaptations under the same licence.
+Backend: http://localhost:8080
 
-Copyright © 2025 Devtiro Ltd.
+database: http://localhost:8888
+
+## Authentication
+
+Keycloak is used for authentication and authorization. The backend and frontend require the appropriate Keycloak realm, client and configuration to be set up.
+
+## License and Attribution
+
+This project is licensed under the MIT License. See the `LICENSE` file for details.
