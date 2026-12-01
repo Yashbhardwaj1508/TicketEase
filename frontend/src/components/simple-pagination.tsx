@@ -1,4 +1,4 @@
-import { SpringBootPagination } from "@/domain/domain";
+﻿import { SpringBootPagination } from "@/domain/domain";
 import { Button } from "./ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -10,7 +10,7 @@ interface SimplePaginationProps<T> {
 export function SimplePagination<T>({
   pagination,
   onPageChange,
-}: React.FC<SimplePaginationProps<T>>) {
+}: SimplePaginationProps<T>) {
   const currentPage = pagination.number;
   const totalPages = pagination.totalPages;
 
@@ -40,3 +40,4 @@ export function SimplePagination<T>({
     </div>
   );
 }
+
