@@ -1,3 +1,4 @@
+﻿
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
@@ -16,6 +17,8 @@ import DashboardListTickets from "./pages/dashboard-list-tickets.tsx";
 import DashboardPage from "./pages/dashboard-page.tsx";
 import DashboardViewTicketPage from "./pages/dashboard-view-ticket-page.tsx";
 import DashboardValidateQrPage from "./pages/dashboard-validate-qr-page.tsx";
+import MyProfilePage from "./pages/my-profile-page.tsx";
+import OrganizerStatsPage from "./pages/organizer-stats-page.tsx";
 
 const router = createBrowserRouter([
   {
@@ -55,6 +58,21 @@ const router = createBrowserRouter([
     ),
   },
   {
+    path: "/dashboard/profile",
+    element: (
+      <ProtectedRoute>
+        <MyProfilePage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/dashboard/stats",
+    element: (
+      <ProtectedRoute>
+        <OrganizerStatsPage />
+      </ProtectedRoute>
+    ),
+  },  {
     path: "/dashboard/events",
     element: (
       <ProtectedRoute>
@@ -117,3 +135,7 @@ createRoot(document.getElementById("root")!).render(
     </AuthProvider>
   </StrictMode>,
 );
+
+
+
+

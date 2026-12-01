@@ -14,6 +14,12 @@ import {
   UpdateEventRequest,
 } from "@/domain/domain";
 
+export interface OrganizerStats {
+  totalEvents: number;
+  ticketsSold: number;
+  totalRevenue: number;
+}
+
 const readResponse = async (response: Response) => {
   const text = await response.text();
 
@@ -40,6 +46,30 @@ const handleError = (responseBody: unknown) => {
   }
 
   throw new Error("An unknown error occurred");
+};
+
+export const getOrganizerStats = async (
+  accessToken: string,
+): Promise<OrganizerStats> => {
+  const response = await fetch("/api/v1/events/organizer/stats", {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+  });
+
+  const responseBody = await readResponse(response);
+
+  if (!response.ok) {
+    handleError(responseBody);
+  }
+
+  if (!responseBody) {
+    throw new Error("Empty response received from server");
+  }
+
+  return responseBody as OrganizerStats;
 };
 
 export const createEvent = async (
