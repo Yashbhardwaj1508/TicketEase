@@ -1,3 +1,4 @@
+
 import {
   CreateEventRequest,
   EventDetails,
@@ -13,6 +14,34 @@ import {
   UpdateEventRequest,
 } from "@/domain/domain";
 
+const readResponse = async (response: Response) => {
+  const text = await response.text();
+
+  if (!text) {
+    if (!response.ok) {
+      throw new Error(`Request failed: ${response.status}`);
+    }
+    return null;
+  }
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    if (!response.ok) {
+      throw new Error(`Request failed: ${response.status}`);
+    }
+    throw new Error("Server returned invalid JSON");
+  }
+};
+
+const handleError = (responseBody: unknown) => {
+  if (isErrorResponse(responseBody)) {
+    throw new Error(responseBody.error);
+  }
+
+  throw new Error("An unknown error occurred");
+};
+
 export const createEvent = async (
   accessToken: string,
   request: CreateEventRequest,
@@ -26,15 +55,8 @@ export const createEvent = async (
     body: JSON.stringify(request),
   });
 
-  const responseBody = await response.json();
-
   if (!response.ok) {
-    if (isErrorResponse(responseBody)) {
-      throw new Error(responseBody.error);
-    } else {
-      console.error(JSON.stringify(responseBody));
-      throw new Error("An unknown error occurred");
-    }
+    handleError(await readResponse(response));
   }
 };
 
@@ -52,15 +74,8 @@ export const updateEvent = async (
     body: JSON.stringify(request),
   });
 
-  const responseBody = await response.json();
-
   if (!response.ok) {
-    if (isErrorResponse(responseBody)) {
-      throw new Error(responseBody.error);
-    } else {
-      console.error(JSON.stringify(responseBody));
-      throw new Error("An unknown error occurred");
-    }
+    handleError(await readResponse(response));
   }
 };
 
@@ -76,15 +91,14 @@ export const listEvents = async (
     },
   });
 
-  const responseBody = await response.json();
+  const responseBody = await readResponse(response);
 
   if (!response.ok) {
-    if (isErrorResponse(responseBody)) {
-      throw new Error(responseBody.error);
-    } else {
-      console.error(JSON.stringify(responseBody));
-      throw new Error("An unknown error occurred");
-    }
+    handleError(responseBody);
+  }
+
+  if (!responseBody) {
+    throw new Error("Empty response received from server");
   }
 
   return responseBody as SpringBootPagination<EventSummary>;
@@ -102,15 +116,10 @@ export const getEvent = async (
     },
   });
 
-  const responseBody = await response.json();
+  const responseBody = await readResponse(response);
 
   if (!response.ok) {
-    if (isErrorResponse(responseBody)) {
-      throw new Error(responseBody.error);
-    } else {
-      console.error(JSON.stringify(responseBody));
-      throw new Error("An unknown error occurred");
-    }
+    handleError(responseBody);
   }
 
   return responseBody as EventDetails;
@@ -129,13 +138,7 @@ export const deleteEvent = async (
   });
 
   if (!response.ok) {
-    const responseBody = await response.json();
-    if (isErrorResponse(responseBody)) {
-      throw new Error(responseBody.error);
-    } else {
-      console.error(JSON.stringify(responseBody));
-      throw new Error("An unknown error occurred");
-    }
+    handleError(await readResponse(response));
   }
 };
 
@@ -149,15 +152,10 @@ export const listPublishedEvents = async (
     },
   });
 
-  const responseBody = await response.json();
+  const responseBody = await readResponse(response);
 
   if (!response.ok) {
-    if (isErrorResponse(responseBody)) {
-      throw new Error(responseBody.error);
-    } else {
-      console.error(JSON.stringify(responseBody));
-      throw new Error("An unknown error occurred");
-    }
+    handleError(responseBody);
   }
 
   return responseBody as SpringBootPagination<PublishedEventSummary>;
@@ -168,7 +166,7 @@ export const searchPublishedEvents = async (
   page: number,
 ): Promise<SpringBootPagination<PublishedEventSummary>> => {
   const response = await fetch(
-    `/api/v1/published-events?q=${query}&page=${page}&size=4`,
+    `/api/v1/published-events?q=${encodeURIComponent(query)}&page=${page}&size=4`,
     {
       method: "GET",
       headers: {
@@ -177,15 +175,10 @@ export const searchPublishedEvents = async (
     },
   );
 
-  const responseBody = await response.json();
+  const responseBody = await readResponse(response);
 
   if (!response.ok) {
-    if (isErrorResponse(responseBody)) {
-      throw new Error(responseBody.error);
-    } else {
-      console.error(JSON.stringify(responseBody));
-      throw new Error("An unknown error occurred");
-    }
+    handleError(responseBody);
   }
 
   return responseBody as SpringBootPagination<PublishedEventSummary>;
@@ -201,15 +194,10 @@ export const getPublishedEvent = async (
     },
   });
 
-  const responseBody = await response.json();
+  const responseBody = await readResponse(response);
 
   if (!response.ok) {
-    if (isErrorResponse(responseBody)) {
-      throw new Error(responseBody.error);
-    } else {
-      console.error(JSON.stringify(responseBody));
-      throw new Error("An unknown error occurred");
-    }
+    handleError(responseBody);
   }
 
   return responseBody as PublishedEventDetails;
@@ -232,13 +220,7 @@ export const purchaseTicket = async (
   );
 
   if (!response.ok) {
-    const responseBody = await response.json();
-    if (isErrorResponse(responseBody)) {
-      throw new Error(responseBody.error);
-    } else {
-      console.error(JSON.stringify(responseBody));
-      throw new Error("An unknown error occurred");
-    }
+    handleError(await readResponse(response));
   }
 };
 
@@ -254,15 +236,10 @@ export const listTickets = async (
     },
   });
 
-  const responseBody = await response.json();
+  const responseBody = await readResponse(response);
 
   if (!response.ok) {
-    if (isErrorResponse(responseBody)) {
-      throw new Error(responseBody.error);
-    } else {
-      console.error(JSON.stringify(responseBody));
-      throw new Error("An unknown error occurred");
-    }
+    handleError(responseBody);
   }
 
   return responseBody as SpringBootPagination<TicketSummary>;
@@ -280,15 +257,10 @@ export const getTicket = async (
     },
   });
 
-  const responseBody = await response.json();
+  const responseBody = await readResponse(response);
 
   if (!response.ok) {
-    if (isErrorResponse(responseBody)) {
-      throw new Error(responseBody.error);
-    } else {
-      console.error(JSON.stringify(responseBody));
-      throw new Error("An unknown error occurred");
-    }
+    handleError(responseBody);
   }
 
   return responseBody as TicketDetails;
@@ -307,9 +279,9 @@ export const getTicketQr = async (
 
   if (response.ok) {
     return await response.blob();
-  } else {
-    throw new Error("Unable to get ticket QR code");
   }
+
+  throw new Error("Unable to get ticket QR code");
 };
 
 export const validateTicket = async (
@@ -325,16 +297,11 @@ export const validateTicket = async (
     body: JSON.stringify(request),
   });
 
-  const responseBody = await response.json();
+  const responseBody = await readResponse(response);
 
   if (!response.ok) {
-    if (isErrorResponse(responseBody)) {
-      throw new Error(responseBody.error);
-    } else {
-      console.error(JSON.stringify(responseBody));
-      throw new Error("An unknown error occurred");
-    }
+    handleError(responseBody);
   }
 
-  return responseBody as Promise<TicketValidationResponse>;
+  return responseBody as TicketValidationResponse;
 };
