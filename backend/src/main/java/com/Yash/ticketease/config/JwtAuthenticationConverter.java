@@ -1,10 +1,11 @@
 package com.Yash.ticketease.config;
 
+import com.Yash.ticketease.domain.entities.User;
+import com.Yash.ticketease.repositories.UserRepository;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -13,29 +14,25 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class JwtAuthenticationConverter
         implements Converter<Jwt, JwtAuthenticationToken> {
 
+    private final UserRepository userRepository;
+
     @Override
     public JwtAuthenticationToken convert(Jwt jwt) {
-        Collection<GrantedAuthority> authorities = extractAuthorities(jwt);
+
+        String firebaseUid = jwt.getSubject();
+
+        Collection<GrantedAuthority> authorities =
+                userRepository.findByFirebaseUid(firebaseUid)
+                        .map(User::getRoles)
+                        .orElse(Collections.emptySet())
+                        .stream()
+                        .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+                        .collect(Collectors.toSet());
+
         return new JwtAuthenticationToken(jwt, authorities);
-    }
-
-    private Collection<GrantedAuthority> extractAuthorities(Jwt jwt) {
-
-        Map<String, Object> realmAccess = jwt.getClaim("realm_access");
-
-        if (realmAccess == null || !realmAccess.containsKey("roles")) {
-            return Collections.emptyList();
-        }
-
-        @SuppressWarnings("unchecked")
-        List<String> roles = (List<String>) realmAccess.get("roles");
-
-        return roles.stream()
-                .map(role -> role.startsWith("ROLE_") ? role : "ROLE_" + role)
-                .map(SimpleGrantedAuthority::new)
-                .collect(Collectors.toList());
     }
 }

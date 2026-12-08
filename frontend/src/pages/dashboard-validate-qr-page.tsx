@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+﻿import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { Scanner } from "@yudiel/react-qr-scanner";
@@ -9,7 +9,7 @@ import {
 import { AlertCircle, Check, X } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { validateTicket } from "@/lib/api";
-import { useAuth } from "react-oidc-context";
+import { useAuth } from "../context/auth-context";
 
 const DashboardValidateQrPage: React.FC = () => {
   const { isLoading, user } = useAuth();
@@ -141,3 +141,4 @@ w-full p-4"
 };
 
 export default DashboardValidateQrPage;
+

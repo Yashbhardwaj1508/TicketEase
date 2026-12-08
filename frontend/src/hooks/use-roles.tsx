@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "react-oidc-context";
-import { jwtDecode } from "jwt-decode";
+import { useAuth } from "../context/auth-context";
+import { getCurrentUser } from "../lib/api";
 
 interface UseRolesReturn {
   isLoading: boolean;
@@ -10,56 +10,64 @@ interface UseRolesReturn {
   isStaff: boolean;
 }
 
-interface JwtPayload {
-  realm_access?: {
-    roles?: string[];
-  };
-}
-
 export const useRoles = (): UseRolesReturn => {
   const { isLoading: isAuthLoading, user } = useAuth();
+
   const [isLoading, setIsLoading] = useState(true);
   const [roles, setRoles] = useState<string[]>([]);
-  const [isOrganizer, setIsOrganizer] = useState(false);
-  const [isAttendee, setIsAttendee] = useState(false);
-  const [isStaff, setIsStaff] = useState(false);
 
   useEffect(() => {
-    setIsLoading(true);
+    let cancelled = false;
 
-    if (isAuthLoading || !user?.access_token) {
-      setRoles([]);
-      setIsOrganizer(false);
-      setIsAttendee(false);
-      setIsStaff(false);
-      setIsLoading(isAuthLoading);
-      return;
-    }
+    const fetchRoles = async () => {
+      if (isAuthLoading) {
+        setIsLoading(true);
+        return;
+      }
 
-    try {
-      const payload = jwtDecode<JwtPayload>(user?.access_token);
-      const allRoles = payload.realm_access?.roles || [];
-      const filteredRoles = allRoles.filter((role) => role.startsWith("ROLE_"));
-      setRoles(filteredRoles);
-      setIsOrganizer(filteredRoles.includes("ROLE_ORGANIZER"));
-      setIsAttendee(filteredRoles.includes("ROLE_ATTENDEE"));
-      setIsStaff(filteredRoles.includes("ROLE_STAFF"));
-    } catch (error) {
-      console.error("Error parsing JWT: " + error);
-      setRoles([]);
-      setIsOrganizer(false);
-      setIsAttendee(false);
-      setIsStaff(false);
-    } finally {
-      setIsLoading(false);
-    }
+      if (!user?.access_token) {
+        setRoles([]);
+        setIsLoading(false);
+        return;
+      }
+
+      setIsLoading(true);
+
+      try {
+        const currentUser = await getCurrentUser(user.access_token);
+
+        if (!cancelled) {
+          const normalizedRoles = currentUser.roles.map((role) =>
+            role.startsWith("ROLE_") ? role : `ROLE_${role}`,
+          );
+
+          setRoles(normalizedRoles);
+        }
+      } catch (error) {
+        console.error("Error fetching user roles:", error);
+
+        if (!cancelled) {
+          setRoles([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchRoles();
+
+    return () => {
+      cancelled = true;
+    };
   }, [isAuthLoading, user?.access_token]);
 
   return {
     isLoading,
     roles,
-    isOrganizer,
-    isAttendee,
-    isStaff,
+    isOrganizer: roles.includes("ROLE_ORGANIZER"),
+    isAttendee: roles.includes("ROLE_ATTENDEE"),
+    isStaff: roles.includes("ROLE_STAFF"),
   };
 };

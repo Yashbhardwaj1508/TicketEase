@@ -1,4 +1,4 @@
-import { PublishedEventSummary } from "@/domain/domain";
+﻿import { PublishedEventSummary } from "@/domain/domain";
 import { Card } from "./ui/card";
 import { Calendar, Heart, MapPin, Share2 } from "lucide-react";
 import { format } from "date-fns";
@@ -55,3 +55,4 @@ const PublishedEventCard: React.FC<PublishedEventCardProperties> = ({
 };
 
 export default PublishedEventCard;
+

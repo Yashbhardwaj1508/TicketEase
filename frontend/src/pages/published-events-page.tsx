@@ -1,4 +1,4 @@
-import RandomEventImage from "@/components/random-event-image";
+﻿import RandomEventImage from "@/components/random-event-image";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -9,7 +9,7 @@ import {
 import { getPublishedEvent } from "@/lib/api";
 import { AlertCircle, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useAuth } from "react-oidc-context";
+import { useAuth } from "../context/auth-context";
 import { Link, useNavigate, useParams } from "react-router";
 
 const PublishedEventsPage: React.FC = () => {
@@ -169,3 +169,4 @@ const PublishedEventsPage: React.FC = () => {
 };
 
 export default PublishedEventsPage;
+

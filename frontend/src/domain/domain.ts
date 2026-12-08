@@ -1,4 +1,4 @@
-export interface ErrorResponse {
+﻿export interface ErrorResponse {
   error: string;
 }
 
@@ -200,3 +200,4 @@ export interface TicketValidationResponse {
   ticketId: string;
   status: TicketValidationStatus;
 }
+

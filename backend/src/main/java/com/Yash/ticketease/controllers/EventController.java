@@ -1,7 +1,7 @@
 
 package com.Yash.ticketease.controllers;
 
-import static com.Yash.ticketease.util.JwtUtil.parseUserId;
+import com.Yash.ticketease.util.JwtUtil;
 
 import com.Yash.ticketease.domain.CreateEventRequest;
 import com.Yash.ticketease.domain.OrganizerStatsResponseDto;
@@ -40,13 +40,14 @@ public class EventController {
 
     private final EventMapper eventMapper;
     private final EventService eventService;
+    private final JwtUtil jwtUtil;
 
     @PostMapping
     public ResponseEntity<CreateEventResponseDto> createEvent(
             @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody CreateEventRequestDto createEventRequestDto) {
         CreateEventRequest createEventRequest = eventMapper.fromDto(createEventRequestDto);
-        UUID userId = parseUserId(jwt);
+        UUID userId = jwtUtil.parseUserId(jwt);
 
         Event createdEvent = eventService.createEvent(userId, createEventRequest);
         CreateEventResponseDto createEventResponseDto = eventMapper.toDto(createdEvent);
@@ -59,7 +60,7 @@ public class EventController {
             @PathVariable UUID eventId,
             @Valid @RequestBody UpdateEventRequestDto updateEventRequestDto) {
         UpdateEventRequest updateEventRequest = eventMapper.fromDto(updateEventRequestDto);
-        UUID userId = parseUserId(jwt);
+        UUID userId = jwtUtil.parseUserId(jwt);
 
         Event updatedEvent = eventService.updateEventForOrganizer(
                 userId, eventId, updateEventRequest
@@ -75,7 +76,7 @@ public class EventController {
     public ResponseEntity<Page<ListEventResponseDto>> listEvents(
             @AuthenticationPrincipal Jwt jwt, Pageable pageable
     ) {
-        UUID userId = parseUserId(jwt);
+        UUID userId = jwtUtil.parseUserId(jwt);
         Page<Event> events = eventService.listEventsForOrganizer(userId, pageable);
         return ResponseEntity.ok(
                 events.map(eventMapper::toListEventResponseDto)
@@ -87,7 +88,7 @@ public class EventController {
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID eventId
     ) {
-        UUID userId = parseUserId(jwt);
+        UUID userId = jwtUtil.parseUserId(jwt);
         return eventService.getEventForOrganizer(userId, eventId)
                 .map(eventMapper::toGetEventDetailsResponseDto)
                 .map(ResponseEntity::ok)
@@ -99,7 +100,7 @@ public class EventController {
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID eventId
     ) {
-        UUID userId = parseUserId(jwt);
+        UUID userId = jwtUtil.parseUserId(jwt);
         eventService.deleteEventForOrganizer(userId, eventId);
         return ResponseEntity.noContent().build();
     }
@@ -108,7 +109,7 @@ public class EventController {
     public ResponseEntity<OrganizerStatsResponseDto> getOrganizerStats(
             @AuthenticationPrincipal Jwt jwt
     ) {
-        UUID userId = parseUserId(jwt);
+        UUID userId = jwtUtil.parseUserId(jwt);
         OrganizerStatsResponseDto stats = eventService.getOrganizerStats(userId);
         return ResponseEntity.ok(stats);
     }

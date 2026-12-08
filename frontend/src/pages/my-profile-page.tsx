@@ -1,5 +1,5 @@
-
-import { useAuth } from "react-oidc-context";
+﻿
+import { useAuth } from "../context/auth-context";
 import { useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import NavBar from "@/components/nav-bar";
@@ -84,3 +84,4 @@ const MyProfilePage: React.FC = () => {
 };
 
 export default MyProfilePage;
+

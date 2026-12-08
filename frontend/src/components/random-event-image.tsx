@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 
 const RandomEventImage: React.FC = () => {
   const [imageSrc, setImageSrc] = useState("");
@@ -12,3 +12,4 @@ const RandomEventImage: React.FC = () => {
 };
 
 export default RandomEventImage;
+

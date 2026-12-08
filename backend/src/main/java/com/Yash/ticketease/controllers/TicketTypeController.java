@@ -1,6 +1,6 @@
 package com.Yash.ticketease.controllers;
 
-import static com.Yash.ticketease.util.JwtUtil.parseUserId;
+import com.Yash.ticketease.util.JwtUtil;
 
 import com.Yash.ticketease.services.TicketTypeService;
 import java.util.UUID;
@@ -20,13 +20,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class TicketTypeController {
 
   private final TicketTypeService ticketTypeService;
+  private final JwtUtil jwtUtil;
 
   @PostMapping(path = "/{ticketTypeId}/tickets")
   public ResponseEntity<Void> purchaseTicket(
       @AuthenticationPrincipal Jwt jwt,
       @PathVariable UUID ticketTypeId
   ) {
-    ticketTypeService.purchaseTicket(parseUserId(jwt), ticketTypeId);
+    ticketTypeService.purchaseTicket(jwtUtil.parseUserId(jwt), ticketTypeId);
     return new ResponseEntity<>(HttpStatus.NO_CONTENT);
   }
 

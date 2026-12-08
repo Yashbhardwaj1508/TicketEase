@@ -344,3 +344,35 @@ export const validateTicket = async (
 
   return responseBody as TicketValidationResponse;
 };
+
+
+export interface CurrentUser {
+  id: string;
+  name: string;
+  email: string;
+  roles: string[];
+}
+
+export const getCurrentUser = async (
+  accessToken: string,
+): Promise<CurrentUser> => {
+  const response = await fetch(apiUrl("/api/v1/users/me"), {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+  });
+
+  const responseBody = await readResponse(response);
+
+  if (!response.ok) {
+    handleError(responseBody);
+  }
+
+  if (!responseBody) {
+    throw new Error("Empty response received from server");
+  }
+
+  return responseBody as CurrentUser;
+};

@@ -1,4 +1,4 @@
-
+﻿
 import NavBar from "@/components/nav-bar";
 import { SimplePagination } from "@/components/simple-pagination";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -35,7 +35,7 @@ import {
   Trash,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useAuth } from "react-oidc-context";
+import { useAuth } from "../context/auth-context";
 import { Link } from "react-router";
 
 const DashboardListEventsPage: React.FC = () => {
@@ -327,3 +327,4 @@ const DashboardListEventsPage: React.FC = () => {
 };
 
 export default DashboardListEventsPage;
+

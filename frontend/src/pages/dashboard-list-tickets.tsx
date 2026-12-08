@@ -1,4 +1,4 @@
-import NavBar from "@/components/nav-bar";
+﻿import NavBar from "@/components/nav-bar";
 import { SimplePagination } from "@/components/simple-pagination";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -6,7 +6,7 @@ import { SpringBootPagination, TicketSummary } from "@/domain/domain";
 import { listTickets } from "@/lib/api";
 import { AlertCircle, DollarSign, Tag, Ticket } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useAuth } from "react-oidc-context";
+import { useAuth } from "../context/auth-context";
 import { Link } from "react-router";
 
 const DashboardListTickets: React.FC = () => {
@@ -110,3 +110,4 @@ const DashboardListTickets: React.FC = () => {
 };
 
 export default DashboardListTickets;
+

@@ -1,5 +1,6 @@
 package com.Yash.ticketease.filters;
 
+import com.Yash.ticketease.config.JwtAuthenticationConverter;
 import com.Yash.ticketease.domain.entities.User;
 import com.Yash.ticketease.repositories.UserRepository;
 import jakarta.servlet.FilterChain;
@@ -19,34 +20,59 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @RequiredArgsConstructor
 public class UserProvisioningFilter extends OncePerRequestFilter {
 
-  private final UserRepository userRepository;
+    private final UserRepository userRepository;
+    private final JwtAuthenticationConverter jwtAuthenticationConverter;
 
-  @Override
-  protected void doFilterInternal(
-      HttpServletRequest request,
-      HttpServletResponse response,
-      FilterChain filterChain) throws ServletException, IOException {
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain) throws ServletException, IOException {
 
-    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
 
-    if (authentication != null
-        && authentication.isAuthenticated()
-        && authentication.getPrincipal() instanceof Jwt jwt) {
+        if (authentication != null
+                && authentication.isAuthenticated()
+                && authentication.getPrincipal() instanceof Jwt jwt) {
 
-      UUID keycloakId = UUID.fromString(jwt.getSubject());
+            String firebaseUid = jwt.getSubject();
 
-      if (!userRepository.existsById(keycloakId)) {
+            if (firebaseUid == null || firebaseUid.isBlank()) {
+                response.sendError(401, "Invalid Firebase user ID");
+                return;
+            }
 
-        User user = new User();
-        user.setId(keycloakId);
-        user.setName(jwt.getClaimAsString("preferred_username"));
-        user.setEmail(jwt.getClaimAsString("email"));
+            userRepository.findByFirebaseUid(firebaseUid).orElseGet(() -> {
+                String email = jwt.getClaimAsString("email");
+                String name = jwt.getClaimAsString("name");
 
-        userRepository.save(user);
-      }
+                if (email == null || email.isBlank()) {
+                    throw new IllegalStateException("Firebase email missing");
+                }
 
+                if (name == null || name.isBlank()) {
+                    name = email.split("@")[0];
+                }
+
+                User user = new User();
+                user.setId(UUID.randomUUID());
+                user.setFirebaseUid(firebaseUid);
+                user.setName(name);
+                user.setEmail(email);
+                user.getRoles().add("ATTENDEE");
+
+                return userRepository.save(user);
+            });
+
+            // Reload authorities after user provisioning
+            Authentication updatedAuthentication =
+                    jwtAuthenticationConverter.convert(jwt);
+
+            SecurityContextHolder.getContext()
+                    .setAuthentication(updatedAuthentication);
+        }
+
+        filterChain.doFilter(request, response);
     }
-
-    filterChain.doFilter(request, response);
-  }
 }

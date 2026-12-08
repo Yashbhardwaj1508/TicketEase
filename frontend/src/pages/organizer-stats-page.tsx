@@ -14,7 +14,7 @@ import {
   IndianRupee,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useAuth } from "react-oidc-context";
+import { useAuth } from "../context/auth-context";
 
 const OrganizerStatsPage: React.FC = () => {
   const { isLoading, user } = useAuth();
@@ -137,3 +137,4 @@ const OrganizerStatsPage: React.FC = () => {
 };
 
 export default OrganizerStatsPage;
+

@@ -1,4 +1,4 @@
-﻿import { useAuth } from "react-oidc-context";
+﻿import { useAuth } from "../context/auth-context";
 import { Avatar, AvatarFallback } from "./ui/avatar";
 import {
   DropdownMenu,
@@ -78,3 +78,4 @@ const NavBar: React.FC = () => {
 };
 
 export default NavBar;
+

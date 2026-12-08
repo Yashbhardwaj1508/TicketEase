@@ -1,6 +1,6 @@
 package com.Yash.ticketease.controllers;
 
-import static com.Yash.ticketease.util.JwtUtil.parseUserId;
+import com.Yash.ticketease.util.JwtUtil;
 
 import com.Yash.ticketease.domain.dtos.GetTicketResponseDto;
 import com.Yash.ticketease.domain.dtos.ListTicketResponseDto;
@@ -30,6 +30,7 @@ public class TicketController {
   private final TicketService ticketService;
   private final TicketMapper ticketMapper;
   private final QrCodeService qrCodeService;
+  private final JwtUtil jwtUtil;
 
   @GetMapping
   public Page<ListTicketResponseDto> listTickets(
@@ -37,7 +38,7 @@ public class TicketController {
       Pageable pageable
   ) {
     return ticketService.listTicketsForUser(
-        parseUserId(jwt),
+        jwtUtil.parseUserId(jwt),
         pageable
     ).map(ticketMapper::toListTicketResponseDto);
   }
@@ -48,7 +49,7 @@ public class TicketController {
       @PathVariable UUID ticketId
   ) {
     return ticketService
-        .getTicketForUser(parseUserId(jwt), ticketId)
+        .getTicketForUser(jwtUtil.parseUserId(jwt), ticketId)
         .map(ticketMapper::toGetTicketResponseDto)
         .map(ResponseEntity::ok)
         .orElse(ResponseEntity.notFound().build());
@@ -60,7 +61,7 @@ public class TicketController {
       @PathVariable UUID ticketId
   ) {
     byte[] qrCodeImage = qrCodeService.getQrCodeImageForUserAndTicket(
-        parseUserId(jwt),
+        jwtUtil.parseUserId(jwt),
         ticketId
     );
 

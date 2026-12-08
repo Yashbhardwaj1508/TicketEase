@@ -1,10 +1,10 @@
-
+﻿
 import { TicketDetails, TicketStatus } from "@/domain/domain";
 import { getTicket, getTicketQr } from "@/lib/api";
 import { format, isValid } from "date-fns";
 import { Calendar, DollarSign, MapPin, Tag } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useAuth } from "react-oidc-context";
+import { useAuth } from "../context/auth-context";
 import { useParams } from "react-router";
 
 const DashboardViewTicketPage: React.FC = () => {
@@ -119,7 +119,7 @@ const DashboardViewTicketPage: React.FC = () => {
 
                 {error && (
                   <div className="text-red-400 text-sm text-center p-2">
-                    <div className="mb-1">⚠️</div>
+                    <div className="mb-1">âš ï¸</div>
                     {error}
                   </div>
                 )}

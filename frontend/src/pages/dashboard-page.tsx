@@ -1,4 +1,4 @@
-import { useRoles } from "@/hooks/use-roles";
+﻿import { useRoles } from "@/hooks/use-roles";
 import { useNavigate } from "react-router";
 
 const DashboardPage: React.FC = () => {
@@ -25,3 +25,4 @@ const DashboardPage: React.FC = () => {
 };
 
 export default DashboardPage;
+

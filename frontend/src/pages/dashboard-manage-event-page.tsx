@@ -1,4 +1,4 @@
-import NavBar from "@/components/nav-bar";
+﻿import NavBar from "@/components/nav-bar";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -47,7 +47,7 @@ import {
   Trash,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useAuth } from "react-oidc-context";
+import { useAuth } from "../context/auth-context";
 import { useNavigate, useParams } from "react-router";
 
 interface DateTimeSelectProperties {
@@ -782,3 +782,4 @@ const DashboardManageEventPage: React.FC = () => {
 };
 
 export default DashboardManageEventPage;
+

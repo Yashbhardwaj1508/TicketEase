@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { useAuth } from "react-oidc-context";
+﻿import { Button } from "@/components/ui/button";
+import { useAuth } from "../context/auth-context";
 import { useNavigate } from "react-router";
 
 const OrganizersLandingPage: React.FC = () => {
@@ -76,3 +76,4 @@ const OrganizersLandingPage: React.FC = () => {
 };
 
 export default OrganizersLandingPage;
+
