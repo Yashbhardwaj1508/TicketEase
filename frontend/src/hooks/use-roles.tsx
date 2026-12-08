@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useAuth } from "../context/auth-context";
 import { getCurrentUser } from "../lib/api";
 
 interface UseRolesReturn {
   isLoading: boolean;
   roles: string[];
+  isAdmin: boolean;
   isOrganizer: boolean;
   isAttendee: boolean;
   isStaff: boolean;
@@ -66,6 +67,7 @@ export const useRoles = (): UseRolesReturn => {
   return {
     isLoading,
     roles,
+    isAdmin: roles.includes("ROLE_ADMIN"),
     isOrganizer: roles.includes("ROLE_ORGANIZER"),
     isAttendee: roles.includes("ROLE_ATTENDEE"),
     isStaff: roles.includes("ROLE_STAFF"),

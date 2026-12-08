@@ -1,4 +1,4 @@
-﻿import { StrictMode } from "react";
+import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import { createBrowserRouter, RouterProvider } from "react-router";
@@ -18,6 +18,7 @@ import DashboardViewTicketPage from "./pages/dashboard-view-ticket-page.tsx";
 import DashboardValidateQrPage from "./pages/dashboard-validate-qr-page.tsx";
 import MyProfilePage from "./pages/my-profile-page.tsx";
 import OrganizerStatsPage from "./pages/organizer-stats-page.tsx";
+import AdminDashboardPage from "./pages/admin-dashboard-page.tsx";
 
 const router = createBrowserRouter([
   { path: "/", Component: AttendeeLandingPage },
@@ -29,6 +30,7 @@ const router = createBrowserRouter([
   },
   { path: "/organizers", Component: OrganizersLandingPage },
   { path: "/dashboard", element: <ProtectedRoute><DashboardPage /></ProtectedRoute> },
+  { path: "/dashboard/admin", element: <ProtectedRoute><AdminDashboardPage /></ProtectedRoute> },
   { path: "/dashboard/profile", element: <ProtectedRoute><MyProfilePage /></ProtectedRoute> },
   { path: "/dashboard/stats", element: <ProtectedRoute><OrganizerStatsPage /></ProtectedRoute> },
   { path: "/dashboard/events", element: <ProtectedRoute><DashboardListEventsPage /></ProtectedRoute> },

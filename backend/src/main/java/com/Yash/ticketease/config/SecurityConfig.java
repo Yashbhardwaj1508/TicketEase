@@ -1,4 +1,3 @@
-
 package com.Yash.ticketease.config;
 
 import com.Yash.ticketease.filters.FirebaseAuthenticationFilter;
@@ -8,13 +7,13 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
@@ -35,9 +34,29 @@ public class SecurityConfig {
             .authorizeHttpRequests(authorize -> authorize
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                // Admin: user and role management
+                .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+
+                // Public event browsing
                 .requestMatchers(HttpMethod.GET, "/api/v1/published-events/**").permitAll()
-                .requestMatchers("/api/v1/events/**").authenticated()
-                .requestMatchers("/api/v1/ticket-validations").hasRole("STAFF")
+
+                // Attendee: purchase tickets
+                .requestMatchers(HttpMethod.POST,
+                    "/api/v1/events/*/ticket-types/*/tickets").hasRole("ATTENDEE")
+
+                // Attendee: own tickets
+                .requestMatchers("/api/v1/tickets/**").hasRole("ATTENDEE")
+
+                // Staff: ticket validation
+                .requestMatchers("/api/v1/ticket-validations/**").hasRole("STAFF")
+
+                // Organizer: event management
+                .requestMatchers("/api/v1/events/**").hasRole("ORGANIZER")
+
+                // Current user profile
+                .requestMatchers("/api/v1/users/me").authenticated()
+
                 .anyRequest().authenticated())
             .addFilterBefore(
                 firebaseAuthenticationFilter,

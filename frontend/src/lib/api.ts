@@ -376,3 +376,55 @@ export const getCurrentUser = async (
 
   return responseBody as CurrentUser;
 };
+export interface AdminUser {
+  id: string;
+  name: string;
+  email: string;
+  roles: string[];
+}
+
+export const listAdminUsers = async (
+  accessToken: string,
+): Promise<AdminUser[]> => {
+  const response = await fetch(apiUrl("/api/v1/admin/users"), {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+  });
+
+  const responseBody = await readResponse(response);
+
+  if (!response.ok) {
+    handleError(responseBody);
+  }
+
+  return responseBody as AdminUser[];
+};
+
+export const updateUserRoles = async (
+  accessToken: string,
+  userId: string,
+  roles: string[],
+): Promise<AdminUser> => {
+  const response = await fetch(
+    apiUrl(`/api/v1/admin/users/${userId}/roles`),
+    {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ roles }),
+    },
+  );
+
+  const responseBody = await readResponse(response);
+
+  if (!response.ok) {
+    handleError(responseBody);
+  }
+
+  return responseBody as AdminUser;
+};

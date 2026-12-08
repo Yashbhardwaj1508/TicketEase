@@ -1,4 +1,4 @@
-﻿import { useAuth } from "../context/auth-context";
+import { useAuth } from "../context/auth-context";
 import { Avatar, AvatarFallback } from "./ui/avatar";
 import {
   DropdownMenu,
@@ -14,7 +14,7 @@ import { Link, useNavigate } from "react-router";
 
 const NavBar: React.FC = () => {
   const { user, signoutRedirect } = useAuth();
-  const { isOrganizer } = useRoles();
+  const { isOrganizer, isAdmin } = useRoles();
   const navigate = useNavigate();
 
   return (
@@ -24,6 +24,7 @@ const NavBar: React.FC = () => {
           <div className="flex gap-10 md:gap-20 items-center">
             <h1 className="text-xl font-bold">TicketEase</h1>
             <div className="text-gray-300 flex gap-8">
+              {isAdmin && <Link to="/dashboard/admin">Admin Dashboard</Link>}
               {isOrganizer && <Link to="/dashboard/events">Events</Link>}
               {isOrganizer && <Link to="/dashboard/stats">Stats</Link>}
               <Link to="/dashboard/tickets">Tickets</Link>
